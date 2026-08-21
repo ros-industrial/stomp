@@ -1,9 +1,5 @@
-cmake_minimum_required(VERSION 3.6.0)
-
-# Extract package name and version
-find_package(ros_industrial_cmake_boilerplate REQUIRED)
-extract_package_metadata(pkg)
-project(${pkg_extracted_name} VERSION ${pkg_extracted_version} LANGUAGES CXX)
+cmake_minimum_required(VERSION 3.22)
+project(stomp LANGUAGES CXX)
 
 if(NOT DEFINED BUILD_SHARED_LIBS)
   set(BUILD_SHARED_LIBS ON)
@@ -31,17 +27,29 @@ endif()
 # Declare a C++ library
 add_library(${PROJECT_NAME} src/stomp.cpp src/utils.cpp)
 target_link_libraries(${PROJECT_NAME} Eigen3::Eigen console_bridge::console_bridge)
-target_cxx_version(${PROJECT_NAME} PUBLIC VERSION 11)
 target_include_directories(${PROJECT_NAME} PUBLIC "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
                                                   "$<INSTALL_INTERFACE:include>")
 
 add_executable(${PROJECT_NAME}_example examples/stomp_example.cpp)
 target_link_libraries(${PROJECT_NAME}_example ${PROJECT_NAME})
-target_cxx_version(${PROJECT_NAME}_example PUBLIC VERSION 11)
 target_include_directories(${PROJECT_NAME}_example PUBLIC "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/examples>"
                                                           "$<INSTALL_INTERFACE:examples>")
 
-configure_package(NAMESPACE stomp TARGETS ${PROJECT_NAME} ${PROJECT_NAME}_example)
+install(
+  TARGETS ${PROJECT_NAME} ${PROJECT_NAME}_example
+  EXPORT ${PROJECT_NAME}Targets
+    LIBRARY DESTINATION lib
+    ARCHIVE DESTINATION lib
+    RUNTIME DESTINATION bin
+  INCLUDES
+    DESTINATION include/${PROJECT_NAME}
+)
+
+install(
+  EXPORT ${PROJECT_NAME}Targets
+  NAMESPACE stomp::
+  DESTINATION share/${PROJECT_NAME}
+)
 
 # Mark cpp header files for installation
 install(
